@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jurnal Magang - Departemen Statistika</title>
+    <style>
+        /* === TAMPILAN DASAR (MEWAH & ELEGAN) === */
+        :root {
+            --primary: #1e3c72;
+            --secondary: #2a5298;
+            --bg-color: #f0f4f8;
+            --card-bg: #ffffff;
+            --text-dark: #2d3748;
+            --text-light: #718096;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 0;
+        }
+
+        /* HEADER */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .header h1 { margin: 0; font-size: 32px; letter-spacing: 2px; text-transform: uppercase; }
+        .header p { margin: 10px 0 0; font-size: 16px; opacity: 0.9; }
+
+        /* KONTEN UTAMA */
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* TOMBOL UTAMA */
+        .btn-tambah {
+            display: block;
+            margin: 0 auto 30px auto;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(30, 60, 114, 0.3);
+            transition: all 0.3s ease;
+        }
+        .btn-tambah:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px rgba(30, 60, 114, 0.4);
+        }
+
+        /* SISTEM GRID UNTUK CARD */
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        /* DESAIN CARD TANGGAL */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 25px;
+            cursor: pointer;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            border: 1px solid #e2e8f0;
+            position: relative;
+            overflow: hidden;
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 6px; height: 100%;
+            background: linear-gradient(to bottom, var(--primary), var(--secondary));
+        }
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+        .card h3 { margin: 0 0 5px 0; color: var(--primary); font-size: 20px;}
+        .card p { margin: 0; color: var(--text-light); font-size: 14px;}
+        .card .task-count {
+            margin-top: 15px;
+            display: inline-block;
+            background-color: #edf2f7;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        /* === DESAIN POP-UP (MODAL) === */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px); /* Efek blur mewah di background */
+            display: none; /* Disembunyikan secara default */
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            position: relative;
+            animation: muncul 0.3s ease-out forwards;
+        }
+        @keyframes muncul {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* TOMBOL TUTUP MODAL */
+        .close-btn {
+            position: absolute;
+            top: 20px; right: 20px;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: 0.3s;
+        }
+        .close-btn:hover { color: #e74c3c; }
+
+        /* FORM DI DALAM MODAL */
+        .form-group { display: flex; flex-direction: column; gap: 15px; margin-top: 20px; }
+        input[type="date"], input[type="text"] {
+            padding: 15px;
+            border: 1px solid #cbd5e0;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            transition: 0.3s;
+        }
+        input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(30, 60, 114, 0.1); }
+        .btn-submit {
+            background-color: var(--primary); color: white; border: none;
+            padding: 15px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s;
+        }
+        .btn-submit:hover { background-color: var(--secondary); }
+
+        /* DAFTAR JURNAL DI MODAL DETAIL */
+        .jurnal-list { list-style: none; padding: 0; margin-top: 20px; max-height: 300px; overflow-y: auto;}
+        .jurnal-item {
+            background-color: #f8fafc; border-left: 4px solid var(--secondary);
+            padding: 15px; margin-bottom: 10px; border-radius: 0 8px 8px 0;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .jurnal-text { flex-grow: 1; margin-right: 15px; line-height: 1.5; }
+        .action-btns { display: flex; gap: 5px; }
+        .btn-icon {
+            border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; color: white; font-size: 12px; font-weight: bold;
+        }
+        .btn-edit { background-color: #f39c12; } .btn-edit:hover { background-color: #d68910; }
+        .btn-delete { background-color: #e74c3c; } .btn-delete:hover { background-color: #c0392b; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Jurnal Magang</h1>
+        <p>Departemen Statistika</p>
+    </div>
+
+    <div class="container">
+        <!-- Tombol untuk memunculkan pop up formulir -->
+        <button class="btn-tambah" onclick="bukaModalForm()">+ Tambah Jurnal Kegiatan</button>
+
+        <!-- Tempat Card akan dimunculkan oleh JavaScript -->
+        <div class="grid-cards" id="cardContainer">
+            <!-- Card akan dirender di sini -->
+        </div>
+    </div>
+
+    <!-- POP-UP (MODAL) UNTUK MENGISI JURNAL -->
+    <div class="modal-overlay" id="modalForm">
+        <div class="modal-content">
+            <span class="close-btn" onclick="tutupModal('modalForm')">&times;</span>
+            <h2 id="modalFormTitle">Tambah Jurnal</h2>
+            <form id="formJurnal" class="form-group">
+                <input type="hidden" id="editId">
+                <label for="tanggal">Tanggal Kegiatan:</label>
+                <input type="date" id="tanggal" required>
+                <label for="kegiatan">Deskripsi Kegiatan:</label>
+                <input type="text" id="kegiatan" placeholder="Contoh: Menganalisis data survei..." required>
+                <button type="submit" class="btn-submit" id="btnSimpan">Simpan & Selesai</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- POP-UP (MODAL) UNTUK MELIHAT DETAIL CARD YANG DIKLIK -->
+    <div class="modal-overlay" id="modalDetail">
+        <div class="modal-content" style="max-width: 600px;">
+            <span class="close-btn" onclick="tutupModal('modalDetail')">&times;</span>
+            <h2 id="detailTanggalTitle">Detail Kegiatan</h2>
+            <ul class="jurnal-list" id="listJurnalDetail">
+                <!-- Rincian kegiatan akan dirender di sini -->
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // === VARIABEL GLOBAL ===
+        const cardContainer = document.getElementById('cardContainer');
+        const listJurnalDetail = document.getElementById('listJurnalDetail');
+        const formJurnal = document.getElementById('formJurnal');
+        
+        // Ambil data permanen dari brankas browser
+        let dataJurnal = JSON.parse(localStorage.getItem('jurnalMagangCard')) || [];
+
+        // === FUNGSI MENGELOMPOKKAN & MENAMPILKAN CARD ===
+        function renderCards() {
+            cardContainer.innerHTML = ''; // Bersihkan kontainer
+            
+            // 1. Mengelompokkan data berdasarkan tanggal
+            // Hasilnya akan seperti: { "2026-05-04": [{kegiatan 1}, {kegiatan 2}] }
+            const grupTanggal = {};
+            dataJurnal.forEach(jurnal => {
+                if(!grupTanggal[jurnal.tanggal]) {
+                    grupTanggal[jurnal.tanggal] = [];
+                }
+                grupTanggal[jurnal.tanggal].push(jurnal);
+            });
+
+            // 2. Mengurutkan tanggal dari yang terlama ke terbaru
+            const arrayTanggal = Object.keys(grupTanggal).sort((a, b) => new Date(a) - new Date(b));
+
+            // 3. Membuat Card untuk setiap tanggal
+            arrayTanggal.forEach(tgl => {
+                const dateObj = new Date(tgl);
+                const namaHari = dateObj.toLocaleDateString('id-ID', { weekday: 'long' });
+                const tanggalLengkap = dateObj.toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' });
+                const jumlahKegiatan = grupTanggal[tgl].length;
+
+                const card = document.createElement('div');
+                card.className = 'card';
+                // Saat card diklik, jalankan fungsi buka detail untuk tanggal tersebut
+                card.onclick = () => bukaDetailCard(tgl, `${namaHari}, ${tanggalLengkap}`);
+                
+                card.innerHTML = `
+                    <h3>${namaHari}</h3>
+                    <p>${tanggalLengkap}</p>
+                    <span class="task-count">${jumlahKegiatan} Kegiatan Diselesaikan</span>
+                `;
+                cardContainer.appendChild(card);
+            });
+        }
+
+        // === FUNGSI SIMPAN JURNAL ===
+        formJurnal.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const inputTanggal = document.getElementById('tanggal').value;
+            const inputKegiatan = document.getElementById('kegiatan').value;
+            const editId = document.getElementById('editId').value;
+
+            if (editId) {
+                // Update jurnal lama
+                const index = dataJurnal.findIndex(j => j.id == editId);
+                dataJurnal[index].tanggal = inputTanggal;
+                dataJurnal[index].kegiatan = inputKegiatan;
+            } else {
+                // Tambah jurnal baru
+                dataJurnal.push({
+                    id: Date.now(),
+                    tanggal: inputTanggal,
+                    kegiatan: inputKegiatan
+                });
+            }
+
+            // Simpan permanen, update UI, tutup pop-up
+            localStorage.setItem('jurnalMagangCard', JSON.stringify(dataJurnal));
+            renderCards();
+            tutupModal('modalForm');
+            
+            // Jika kita sedang melihat modal detail, update juga isinya secara live
+            if(document.getElementById('modalDetail').style.display === 'flex') {
+                bukaDetailCard(inputTanggal, document.getElementById('detailTanggalTitle').innerText);
+            }
+        });
+
+        // === FUNGSI MEMBUKA POP-UP DETAIL CARD ===
+        function bukaDetailCard(tanggalFilter, judulFormat) {
+            document.getElementById('detailTanggalTitle').innerText = judulFormat;
+            listJurnalDetail.innerHTML = ''; // Bersihkan list
+
+            // Ambil kegiatan yang HANYA terjadi di tanggal yang diklik
+            const kegiatanHariIni = dataJurnal.filter(j => j.tanggal === tanggalFilter);
+
+            kegiatanHariIni.forEach(jurnal => {
+                const li = document.createElement('li');
+                li.className = 'jurnal-item';
+                li.innerHTML = `
+                    <div class="jurnal-text">${jurnal.kegiatan}</div>
+                    <div class="action-btns">
+                        <button class="btn-icon btn-edit" onclick="editJurnal(${jurnal.id})">Edit</button>
+                        <button class="btn-icon btn-delete" onclick="hapusJurnal(${jurnal.id}, '${tanggalFilter}', '${judulFormat}')">Hapus</button>
+                    </div>
+                `;
+                listJurnalDetail.appendChild(li);
+            });
+
+            // Tampilkan pop-up detail
+            document.getElementById('modalDetail').style.display = 'flex';
+        }
+
+        // === FUNGSI HAPUS & EDIT ===
+        function hapusJurnal(id, tglFilter, judulFilter) {
+            if(confirm("Yakin ingin menghapus kegiatan ini?")) {
+                dataJurnal = dataJurnal.filter(j => j.id !== id);
+                localStorage.setItem('jurnalMagangCard', JSON.stringify(dataJurnal));
+                
+                // Cek apakah di hari tersebut masih ada kegiatan lain?
+                const sisaKegiatan = dataJurnal.filter(j => j.tanggal === tglFilter);
+                
+                renderCards(); // Update tampilan Card luar
+                
+                if(sisaKegiatan.length > 0) {
+                    bukaDetailCard(tglFilter, judulFilter); // Refresh list detail
+                } else {
+                    tutupModal('modalDetail'); // Tutup pop-up jika hari itu sudah kosong
+                }
+            }
+        }
+
+        function editJurnal(id) {
+            const jurnal = dataJurnal.find(j => j.id === id);
+            document.getElementById('tanggal').value = jurnal.tanggal;
+            document.getElementById('kegiatan').value = jurnal.kegiatan;
+            document.getElementById('editId').value = jurnal.id;
+            
+            document.getElementById('modalFormTitle').innerText = "Edit Jurnal";
+            document.getElementById('btnSimpan').innerText = "Update & Selesai";
+            
+            tutupModal('modalDetail'); // Tutup pop-up detail sementara
+            document.getElementById('modalForm').style.display = 'flex'; // Buka form edit
+        }
+
+        // === FUNGSI KONTROL POP-UP (MODAL) ===
+        function bukaModalForm() {
+            formJurnal.reset();
+            document.getElementById('editId').value = '';
+            document.getElementById('modalFormTitle').innerText = "Tambah Jurnal";
+            document.getElementById('btnSimpan').innerText = "Simpan & Selesai";
+            
+            // Set default tanggal ke hari ini
+            document.getElementById('tanggal').value = new Date().toISOString().split('T')[0];
+            
+            document.getElementById('modalForm').style.display = 'flex';
+        }
+
+        function tutupModal(idModal) {
+            document.getElementById(idModal).style.display = 'none';
+        }
+
+        // Tampilkan Card saat pertama kali web dimuat
+        renderCards();
+
+    </script>
+</body>
+</html>
